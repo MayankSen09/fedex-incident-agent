@@ -1,0 +1,251 @@
+{
+  "scenario": "bad_config",
+  "alert": {
+    "node": "warehouse",
+    "signal": "null_rate_spike",
+    "severity": "medium",
+    "onset": "14:40",
+    "detail": "Null rate in orders.amount 0.2% -> 18%"
+  },
+  "verdict": "real_incident",
+  "severity": "medium",
+  "failure_domain": "transform",
+  "root_cause": "Config deploy at 14:00 lowered validation threshold / enabled allow_null_amount, letting null amounts through transform.",
+  "confidence": 100,
+  "causal_chain": [
+    "Config v91: allow_null_amount=false -> true",
+    "INFO validation relaxed: null amount rows passing",
+    "source null rate unchanged 0.2%"
+  ],
+  "evidence_citations": [
+    "ev-bc-2",
+    "ev-bc-3",
+    "ev-bc-4"
+  ],
+  "hypotheses": [
+    {
+      "id": "bad_config",
+      "hypothesis": "Recent config change relaxed validation",
+      "failure_domain": "transform",
+      "score": 100,
+      "supporting_evidence": [
+        "ev-bc-2",
+        "ev-bc-3",
+        "ev-bc-4"
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "warehouse_fault",
+      "hypothesis": "Warehouse itself failing",
+      "failure_domain": "warehouse",
+      "score": 5,
+      "supporting_evidence": [],
+      "status": "ruled_out"
+    },
+    {
+      "id": "dashboard_fault",
+      "hypothesis": "Dashboard layer bug",
+      "failure_domain": "dashboard",
+      "score": 5,
+      "supporting_evidence": [],
+      "status": "ruled_out"
+    },
+    {
+      "id": "schema_drift",
+      "hypothesis": "Upstream schema change broke transform",
+      "failure_domain": "source_api",
+      "score": 0,
+      "supporting_evidence": [],
+      "status": "ruled_out"
+    },
+    {
+      "id": "ingestion_stall",
+      "hypothesis": "Source/ingestion stall starved downstream",
+      "failure_domain": "source_api",
+      "score": 0,
+      "supporting_evidence": [],
+      "status": "ruled_out"
+    },
+    {
+      "id": "false_alarm",
+      "hypothesis": "Transient spike, self-recovered, no fault",
+      "failure_domain": "dashboard",
+      "score": 0,
+      "supporting_evidence": [],
+      "status": "ruled_out"
+    }
+  ],
+  "ruled_out": [
+    "Warehouse itself failing",
+    "Dashboard layer bug",
+    "Upstream schema change broke transform",
+    "Source/ingestion stall starved downstream",
+    "Transient spike, self-recovered, no fault"
+  ],
+  "timeline": [
+    {
+      "id": "ev-bc-5",
+      "kind": "deploy",
+      "node": "source_api",
+      "ts": "09:30",
+      "summary": "No source deploy in window",
+      "value": null
+    },
+    {
+      "id": "ev-bc-2",
+      "kind": "config",
+      "node": "transform",
+      "ts": "14:00",
+      "summary": "Config v91: allow_null_amount=false -> true",
+      "value": null
+    },
+    {
+      "id": "ev-bc-3",
+      "kind": "log",
+      "node": "transform",
+      "ts": "14:01",
+      "summary": "INFO validation relaxed: null amount rows passing",
+      "value": null
+    },
+    {
+      "id": "ev-bc-1",
+      "kind": "metric",
+      "node": "warehouse",
+      "ts": "14:40",
+      "summary": "null_rate orders.amount 18% vs 0.2% baseline",
+      "value": 18
+    },
+    {
+      "id": "ev-bc-4",
+      "kind": "metric",
+      "node": "ingestion",
+      "ts": "14:40",
+      "summary": "source null rate unchanged 0.2%",
+      "value": 0.2
+    }
+  ],
+  "dependencies": {
+    "node": "warehouse",
+    "upstream": [
+      "transform"
+    ],
+    "graph": {
+      "dashboard": [
+        "warehouse"
+      ],
+      "warehouse": [
+        "transform"
+      ],
+      "transform": [
+        "ingestion"
+      ],
+      "ingestion": [
+        "source_api"
+      ],
+      "source_api": []
+    }
+  },
+  "read_only": true,
+  "human_approval_gate": "STOP: advisor only. No remediation executed. Engineer must approve any action (Level 2).",
+  "ledger": [
+    {
+      "seq": 0,
+      "event": "alert",
+      "payload": {
+        "node": "warehouse",
+        "signal": "null_rate_spike",
+        "severity": "medium",
+        "onset": "14:40",
+        "detail": "Null rate in orders.amount 0.2% -> 18%"
+      },
+      "prev": "GENESIS",
+      "hash": "78bba0897ae0df02ba3d7f57331628602026e9aec80e3eacfdfd4583f66a678c"
+    },
+    {
+      "seq": 1,
+      "event": "tool_call",
+      "payload": {
+        "tool": "query_metrics",
+        "scenario": "bad_config",
+        "node": null,
+        "evidence_ids": [
+          "ev-bc-1",
+          "ev-bc-4"
+        ]
+      },
+      "prev": "78bba0897ae0df02ba3d7f57331628602026e9aec80e3eacfdfd4583f66a678c",
+      "hash": "f45bfc55238dfbc68d11a6650566ff36eb925f7ecca5ce751a5218bd22ab97df"
+    },
+    {
+      "seq": 2,
+      "event": "tool_call",
+      "payload": {
+        "tool": "search_logs",
+        "scenario": "bad_config",
+        "node": null,
+        "evidence_ids": [
+          "ev-bc-3"
+        ]
+      },
+      "prev": "f45bfc55238dfbc68d11a6650566ff36eb925f7ecca5ce751a5218bd22ab97df",
+      "hash": "6ba877681719fa2bb5d584008f18234d29aaf378675d0941617a0aec35ed87f2"
+    },
+    {
+      "seq": 3,
+      "event": "tool_call",
+      "payload": {
+        "tool": "get_config_history",
+        "scenario": "bad_config",
+        "node": null,
+        "evidence_ids": [
+          "ev-bc-2"
+        ]
+      },
+      "prev": "6ba877681719fa2bb5d584008f18234d29aaf378675d0941617a0aec35ed87f2",
+      "hash": "9103e8ed62fd2ce633a231fa76c59e39cb0209a92e72dc7d06f2e98b644f0f40"
+    },
+    {
+      "seq": 4,
+      "event": "tool_call",
+      "payload": {
+        "tool": "get_deploy_events",
+        "scenario": "bad_config",
+        "node": null,
+        "evidence_ids": [
+          "ev-bc-5"
+        ]
+      },
+      "prev": "9103e8ed62fd2ce633a231fa76c59e39cb0209a92e72dc7d06f2e98b644f0f40",
+      "hash": "db94b83eaf4445c1c88eb8172cbe99cdd77688b8349fab62e502330c09bed392"
+    },
+    {
+      "seq": 5,
+      "event": "tool_call",
+      "payload": {
+        "tool": "trace_dependencies",
+        "scenario": "bad_config",
+        "node": "warehouse",
+        "evidence_ids": []
+      },
+      "prev": "db94b83eaf4445c1c88eb8172cbe99cdd77688b8349fab62e502330c09bed392",
+      "hash": "ab44d8f41d8ae4e867b9e63523495f4b9a15c0f736b3f2dc7a62e27e193c505f"
+    },
+    {
+      "seq": 6,
+      "event": "diagnosis",
+      "payload": {
+        "root_cause": "Config deploy at 14:00 lowered validation threshold / enabled allow_null_amount, letting null amounts through transform.",
+        "confidence": 100,
+        "citations": [
+          "ev-bc-2",
+          "ev-bc-3",
+          "ev-bc-4"
+        ]
+      },
+      "prev": "ab44d8f41d8ae4e867b9e63523495f4b9a15c0f736b3f2dc7a62e27e193c505f",
+      "hash": "1c7a8f154f0a99753d5e3369f83c7ba7ca38061085644b095507935bfb6ddce5"
+    }
+  ],
+  "ledger_verified": true
+}

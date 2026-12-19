@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Incident Intelligence Agent</title>
+<style>body{font-family:system-ui;background:#0f172a;color:#e2e8f0;margin:0;padding:24px}h1{color:#f97316}
+button{background:#1e293b;color:#fff;border:1px solid #f97316;padding:10px 14px;margin:4px;border-radius:8px;cursor:pointer}
+.card{background:#1e293b;padding:16px;border-radius:12px;margin:12px 0}pre{white-space:pre-wrap}.badge{background:#14532d;padding:3px 8px;border-radius:99px}</style></head>
+<body><h1>Incident Intelligence Agent</h1><p>Read-only advisor, never operator. <span class="badge">write tools: none</span></p>
+<div id="btns"></div><div id="out" class="card">Pick a scenario</div>
+<script>
+fetch('/api/scenarios').then(r=>r.json()).then(ss=>ss.forEach(s=>{
+ let b=document.createElement('button');b.textContent=s;b.onclick=()=>run(s);btns.appendChild(b)}));
+async function run(s){let d=await(await fetch('/api/diagnose/'+s)).json();
+ out.innerHTML=`<h2>${s}: ${d.verdict} (${d.confidence}% confidence)</h2>
+ <p><b>Alert:</b> ${d.alert.detail}</p><p><b>Root cause:</b> ${d.root_cause}</p>
+ <p><b>Failure domain:</b> ${d.failure_domain} | <b>Severity:</b> ${d.severity}</p>
+ <h3>Causal chain (cited)</h3><ul>${d.causal_chain.map((c,i)=>`<li>[${d.evidence_citations[i]}] ${c}</li>`).join('')}</ul>
+ <h3>Hypotheses</h3><ul>${d.hypotheses.map(h=>`<li>${h.hypothesis}: ${h.score}% (${h.status})</li>`).join('')}</ul>
+ <h3>Timeline</h3><ul>${d.timeline.map(e=>`<li>${e.ts} [${e.id}] ${e.summary}</li>`).join('')}</ul>
+ <p><b>Ledger verified:</b> ${d.ledger_verified} | <b>${d.human_approval_gate}</b></p>`}
+</script></body></html>

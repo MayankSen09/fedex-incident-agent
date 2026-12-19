@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Incident Intelligence Agent</title>
+<style>body{font-family:system-ui;background:#0f172a;color:#e2e8f0}section{min-height:92vh;padding:48px;border-bottom:4px solid #f97316}
+h1{color:#f97316;font-size:44px}h2{color:#f97316;font-size:34px}li{font-size:22px;margin:12px}</style></head><body>
+<section><h1>Incident Intelligence Agent</h1><p>Advisor, never operator.</p><p>Team Mayank Sen — R Mayank Sen + Akshay</p></section>
+<section><h2>Problem</h2><ul><li>Abnormal signal in a live data platform</li><li>Engineer digs alerts, logs, configs, deploys by hand</li></ul></section>
+<section><h2>Thesis</h2><ul><li>Read-only by construction — no write tool exists</li><li>Every root-cause claim cites retrieved evidence</li></ul></section>
+<section><h2>Architecture</h2><ul><li>Simulator: ingestion → transform → warehouse → dashboard</li><li>5 read-only tools</li><li>Hypothesis scoring + ruled-out list</li><li>SHA-256 chained evidence ledger</li></ul></section>
+<section><h2>Walkthrough: schema drift</h2><ul><li>Rows -62% [ev-sd-1]</li><li>schema_mismatch log [ev-sd-2]</li><li>Deploy renamed customer_id [ev-sd-3]</li><li>Root cause cited, 100% support</li></ul></section>
+<section><h2>False alarm handled</h2><ul><li>3-minute latency spike, self-recovered</li><li>Verdict: false alarm, no action</li></ul></section>
+<section><h2>Scoring</h2><ul><li>4/4 seeded scenarios correct vs ground truth</li><li>Tests pass; ledger verified; write tool raises PermissionError</li></ul></section>
+<section><h2>Level 2</h2><ul><li>Remediation recommendation + human approval package</li><li>Still no execution path</li></ul></section>
+</body></html>

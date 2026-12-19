@@ -1,0 +1,12 @@
+# Level 1 submission checklist (checked 19 Dec 2026)
+- [x] Registered team Mayank Sen 2/4 (Mayank + Akshay)
+- [x] Code: simulator, read-only tools, diagnosis, ledger, dashboard, API, CLI
+- [x] README with run instructions; DESIGN.md; APPROVAL_PACKAGE.md
+- [x] Reasoning traces traces/*.json (4 scenarios)
+- [x] USAGE_DECLARATION.md (AI assistance declared)
+- [x] Presentation PRESENTATION.md + presentation.html (8 slides)
+- [x] Tests 4/4 pass; agent scores 4/4 vs ground truth
+- [ ] GitHub repo created + pushed (Mayank only — see GITHUB_INSTRUCTIONS.md)
+- [ ] Presentation uploaded to Drive, anyone-with-link (Mayank only)
+- [ ] Unstop form submitted with both links (deadline 24 Dec 2026 11:59 PM IST)
+- [ ] Optional: 2-min demo video backup
