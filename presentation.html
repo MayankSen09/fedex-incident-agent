@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Incident Intelligence Agent — Level 2</title>
+<style>body{font-family:system-ui;background:#0f172a;color:#e2e8f0;margin:0}section{min-height:92vh;padding:48px;border-bottom:4px solid #f97316;box-sizing:border-box}
+h1{color:#f97316;font-size:44px}h2{color:#f97316;font-size:34px}li{font-size:22px;margin:12px}.sub{font-size:26px}</style></head><body>
+<section><h1>Incident Intelligence Agent</h1><p class=sub>Advisor, never operator.</p><ul><li>Team Mayank Sen — R Mayank Sen + Akshay</li><li>Level 1: Shortlisted, Rank 1, score 5</li><li>Level 2 complete solution</li></ul></section>
+<section><h2>1. Problem</h2><ul><li>Abnormal signal on a live data platform</li><li>Engineer digs alerts, logs, configs and deploys by hand</li><li>Dashboards go stale while they dig</li></ul></section>
+<section><h2>2. Thesis — advisor, never operator</h2><ul><li>Read-only by construction: no write tool exists in the registry</li><li>The agent structurally cannot mutate any system</li></ul></section>
+<section><h2>3. Architecture</h2><ul><li>Simulator: ingestion → transform → warehouse → dashboard</li><li>5 read-only tools → hypothesis-scoring diagnosis</li><li>Remediation + approval package → SHA-256 chained evidence ledger → dashboard</li></ul></section>
+<section><h2>4. Diagnosis that generalises</h2><ul><li>Scores evidence patterns, not scenario names or evidence IDs</li><li>Never reads simulator ground truth</li><li>Every root-cause claim cites evidence IDs; ruled-out hypotheses listed</li><li>Weak evidence = explicit inconclusive, missing evidence named</li></ul></section>
+<section><h2>5. Walkthrough: schema_drift</h2><ul><li>Rows -62% → schema_mismatch log (expected customer_id, got cust_id)</li><li>Deploy renamed the field → cited root cause</li></ul></section>
+<section><h2>6. Approval package (Level 2)</h2><ul><li>Recommended fix, risks, downstream blast radius</li><li>Validation checks + rollback plan, in JSON + Markdown</li><li>Gate: STOP — a human approves / rejects / sends back</li><li>The agent executes nothing</li></ul></section>
+<section><h2>7. False alarm</h2><ul><li>3-minute spike, self-recovered</li><li>Package says: no fault, no action</li><li>Knowing when to do nothing is part of the solution</li></ul></section>
+<section><h2>8. Proof</h2><ul><li>Seeded scenarios 4/4</li><li>Tests 8/8, incl. unseen schema-drift (new IDs/wording) and weak-evidence inconclusive</li><li>Run: python3 -m unittest discover -s tests -v</li></ul></section>
+<section><h2>9. Safety</h2><ul><li>Synthetic data only, no proprietary FedEx data or systems</li><li>Open tools only, AI usage declared, tamper-evident ledger</li></ul></section>
+<section><h2>10. Ask</h2><ul><li>Judge the complete loop: detect → diagnose with citations → recommend remediation → human approval gate</li><li>Demo: python3 server.py → localhost:8000</li><li>Or: python3 agent.py package schema_drift</li></ul></section>
+</body></html>

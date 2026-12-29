@@ -1,0 +1,42 @@
+{
+  "verdict": "false_alarm",
+  "severity": "none",
+  "failure_class": "false_alarm",
+  "failure_domain": "dashboard",
+  "root_cause": "Transient spike, self-recovered, no fault. Evidence: query latency back to baseline, error rate 0%; All SLOs green for 5 consecutive minutes; No errors, no lag, row counts normal",
+  "confidence_evidence_support_pct": 100,
+  "confidence_note": "Evidence-support ratio, not a calibrated probability.",
+  "evidence_citations": [
+    "ev-fa-2",
+    "ev-fa-5",
+    "ev-fa-3"
+  ],
+  "causal_chain": [
+    "query latency back to baseline, error rate 0%",
+    "All SLOs green for 5 consecutive minutes",
+    "No errors, no lag, row counts normal"
+  ],
+  "ruled_out": [
+    "Upstream schema change broke transform",
+    "Source/ingestion stall starved downstream",
+    "Recent config change relaxed validation",
+    "Warehouse itself failing",
+    "Dashboard layer bug"
+  ],
+  "missing_evidence": [],
+  "remediation_recommendation": {
+    "proposed_fix": "No remediation. Doing nothing is the correct action; keep monitoring for recurrence.",
+    "risks": "Acting on a self-recovered spike risks causing the outage it claims to fix.",
+    "impact_blast_radius_downstream": [],
+    "validation": "SLOs stay green for the agreed observation window; no error-rate or lag recurrence.",
+    "rollback": "Not applicable: nothing was changed.",
+    "executed_by_agent": false
+  },
+  "human_approval_gate": "STOP: advisor only. A human engineer must approve, reject, or send back this package. The agent executes nothing.",
+  "decision_required": [
+    "approve",
+    "reject",
+    "send_back"
+  ],
+  "ledger_verified": true
+}

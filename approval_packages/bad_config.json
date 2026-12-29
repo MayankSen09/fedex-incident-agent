@@ -1,0 +1,45 @@
+{
+  "verdict": "real_incident",
+  "severity": "medium",
+  "failure_class": "bad_config",
+  "failure_domain": "transform",
+  "root_cause": "Recent config change relaxed validation. Evidence: INFO validation relaxed: null amount rows passing; null_rate orders.amount 18% vs 0.2% baseline; source null rate unchanged 0.2%",
+  "confidence_evidence_support_pct": 100,
+  "confidence_note": "Evidence-support ratio, not a calibrated probability.",
+  "evidence_citations": [
+    "ev-bc-3",
+    "ev-bc-1",
+    "ev-bc-4"
+  ],
+  "causal_chain": [
+    "INFO validation relaxed: null amount rows passing",
+    "null_rate orders.amount 18% vs 0.2% baseline",
+    "source null rate unchanged 0.2%"
+  ],
+  "ruled_out": [
+    "Upstream schema change broke transform",
+    "Warehouse itself failing",
+    "Dashboard layer bug",
+    "Source/ingestion stall starved downstream",
+    "Transient spike, self-recovered, no fault"
+  ],
+  "missing_evidence": [],
+  "remediation_recommendation": {
+    "proposed_fix": "Revert the validation-relaxing config change, then backfill or quarantine rows that passed under it.",
+    "risks": "Revert may reject legitimate rows the change was meant to allow; backfill cost on large windows.",
+    "impact_blast_radius_downstream": [
+      "dashboard",
+      "warehouse"
+    ],
+    "validation": "Null/invalid rate returns to baseline, quarantined rows are accounted for, config version is the reverted one.",
+    "rollback": "Re-applying the config is possible but not recommended without a data-quality guardrail; state that to the approver.",
+    "executed_by_agent": false
+  },
+  "human_approval_gate": "STOP: advisor only. A human engineer must approve, reject, or send back this package. The agent executes nothing.",
+  "decision_required": [
+    "approve",
+    "reject",
+    "send_back"
+  ],
+  "ledger_verified": true
+}

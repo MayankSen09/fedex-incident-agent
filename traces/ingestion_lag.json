@@ -1,0 +1,250 @@
+{
+  "scenario": "ingestion_lag",
+  "alert": {
+    "node": "dashboard",
+    "signal": "freshness_slo_breach",
+    "severity": "high",
+    "onset": "11:15",
+    "detail": "Dashboard data 94 min stale, SLO 15 min"
+  },
+  "verdict": "real_incident",
+  "severity": "high",
+  "failure_domain": "source_api",
+  "root_cause": "source_api stalled (connection pool exhausted); ingestion received no new batches, downstream went stale.",
+  "confidence": 100,
+  "causal_chain": [
+    "ingested_rows = 0 since 10:20",
+    "ERROR connection pool exhausted (50/50), requests queuing",
+    "transform idle, no errors; waiting on input"
+  ],
+  "evidence_citations": [
+    "ev-il-2",
+    "ev-il-3",
+    "ev-il-4"
+  ],
+  "hypotheses": [
+    {
+      "id": "ingestion_stall",
+      "hypothesis": "Source/ingestion stall starved downstream",
+      "failure_domain": "source_api",
+      "score": 100,
+      "supporting_evidence": [
+        "ev-il-2",
+        "ev-il-3",
+        "ev-il-4"
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "warehouse_fault",
+      "hypothesis": "Warehouse itself failing",
+      "failure_domain": "warehouse",
+      "score": 5,
+      "supporting_evidence": [],
+      "status": "ruled_out"
+    },
+    {
+      "id": "dashboard_fault",
+      "hypothesis": "Dashboard layer bug",
+      "failure_domain": "dashboard",
+      "score": 5,
+      "supporting_evidence": [],
+      "status": "ruled_out"
+    },
+    {
+      "id": "schema_drift",
+      "hypothesis": "Upstream schema change broke transform",
+      "failure_domain": "source_api",
+      "score": 0,
+      "supporting_evidence": [],
+      "status": "ruled_out"
+    },
+    {
+      "id": "bad_config",
+      "hypothesis": "Recent config change relaxed validation",
+      "failure_domain": "transform",
+      "score": 0,
+      "supporting_evidence": [],
+      "status": "ruled_out"
+    },
+    {
+      "id": "false_alarm",
+      "hypothesis": "Transient spike, self-recovered, no fault",
+      "failure_domain": "dashboard",
+      "score": 0,
+      "supporting_evidence": [],
+      "status": "ruled_out"
+    }
+  ],
+  "ruled_out": [
+    "Warehouse itself failing",
+    "Dashboard layer bug",
+    "Upstream schema change broke transform",
+    "Recent config change relaxed validation",
+    "Transient spike, self-recovered, no fault"
+  ],
+  "timeline": [
+    {
+      "id": "ev-il-5",
+      "kind": "deploy",
+      "node": "dashboard",
+      "ts": "08:00",
+      "summary": "No dashboard deploy today",
+      "value": null
+    },
+    {
+      "id": "ev-il-3",
+      "kind": "log",
+      "node": "source_api",
+      "ts": "10:19",
+      "summary": "ERROR connection pool exhausted (50/50), requests queuing",
+      "value": null
+    },
+    {
+      "id": "ev-il-2",
+      "kind": "metric",
+      "node": "ingestion",
+      "ts": "10:20",
+      "summary": "ingested_rows = 0 since 10:20",
+      "value": 0
+    },
+    {
+      "id": "ev-il-1",
+      "kind": "metric",
+      "node": "dashboard",
+      "ts": "11:15",
+      "summary": "freshness lag 94 min vs SLO 15 min",
+      "value": 94
+    },
+    {
+      "id": "ev-il-4",
+      "kind": "metric",
+      "node": "transform",
+      "ts": "11:15",
+      "summary": "transform idle, no errors; waiting on input",
+      "value": null
+    }
+  ],
+  "dependencies": {
+    "node": "dashboard",
+    "upstream": [
+      "warehouse"
+    ],
+    "graph": {
+      "dashboard": [
+        "warehouse"
+      ],
+      "warehouse": [
+        "transform"
+      ],
+      "transform": [
+        "ingestion"
+      ],
+      "ingestion": [
+        "source_api"
+      ],
+      "source_api": []
+    }
+  },
+  "read_only": true,
+  "human_approval_gate": "STOP: advisor only. No remediation executed. Engineer must approve any action (Level 2).",
+  "ledger": [
+    {
+      "seq": 0,
+      "event": "alert",
+      "payload": {
+        "node": "dashboard",
+        "signal": "freshness_slo_breach",
+        "severity": "high",
+        "onset": "11:15",
+        "detail": "Dashboard data 94 min stale, SLO 15 min"
+      },
+      "prev": "GENESIS",
+      "hash": "2a1b8923c4f1e036b21100ca70df28b21ca548e6ec1750c71302ff2bdaabbdad"
+    },
+    {
+      "seq": 1,
+      "event": "tool_call",
+      "payload": {
+        "tool": "query_metrics",
+        "scenario": "ingestion_lag",
+        "node": null,
+        "evidence_ids": [
+          "ev-il-1",
+          "ev-il-2",
+          "ev-il-4"
+        ]
+      },
+      "prev": "2a1b8923c4f1e036b21100ca70df28b21ca548e6ec1750c71302ff2bdaabbdad",
+      "hash": "932c29ae561ef91caafd634f95fd8e692a4a2bc38e4a13ebbce523781cd7a4cf"
+    },
+    {
+      "seq": 2,
+      "event": "tool_call",
+      "payload": {
+        "tool": "search_logs",
+        "scenario": "ingestion_lag",
+        "node": null,
+        "evidence_ids": [
+          "ev-il-3"
+        ]
+      },
+      "prev": "932c29ae561ef91caafd634f95fd8e692a4a2bc38e4a13ebbce523781cd7a4cf",
+      "hash": "2ac501cd4a9bb73a6cf3518fff222bc41e770ad2f7dd44c21db39cd70f487be4"
+    },
+    {
+      "seq": 3,
+      "event": "tool_call",
+      "payload": {
+        "tool": "get_config_history",
+        "scenario": "ingestion_lag",
+        "node": null,
+        "evidence_ids": []
+      },
+      "prev": "2ac501cd4a9bb73a6cf3518fff222bc41e770ad2f7dd44c21db39cd70f487be4",
+      "hash": "f17fe00d93fa1b19ed26feb27f9687a4834fcefa84fa26951104c2ff6f97603f"
+    },
+    {
+      "seq": 4,
+      "event": "tool_call",
+      "payload": {
+        "tool": "get_deploy_events",
+        "scenario": "ingestion_lag",
+        "node": null,
+        "evidence_ids": [
+          "ev-il-5"
+        ]
+      },
+      "prev": "f17fe00d93fa1b19ed26feb27f9687a4834fcefa84fa26951104c2ff6f97603f",
+      "hash": "3c85dc19699b7c1c8f8dc15c29f3cbdd7e832f9d3da3ac5093e3c40667747085"
+    },
+    {
+      "seq": 5,
+      "event": "tool_call",
+      "payload": {
+        "tool": "trace_dependencies",
+        "scenario": "ingestion_lag",
+        "node": "dashboard",
+        "evidence_ids": []
+      },
+      "prev": "3c85dc19699b7c1c8f8dc15c29f3cbdd7e832f9d3da3ac5093e3c40667747085",
+      "hash": "dfbb35500c4f4c41839e7351aed3cdc009150fefe3b9ec7c62fd3cfbfde2549c"
+    },
+    {
+      "seq": 6,
+      "event": "diagnosis",
+      "payload": {
+        "root_cause": "source_api stalled (connection pool exhausted); ingestion received no new batches, downstream went stale.",
+        "confidence": 100,
+        "citations": [
+          "ev-il-2",
+          "ev-il-3",
+          "ev-il-4"
+        ]
+      },
+      "prev": "dfbb35500c4f4c41839e7351aed3cdc009150fefe3b9ec7c62fd3cfbfde2549c",
+      "hash": "c9366a3a4151931e52e2955e443b889250533aa20b088ad0e4a2e3aa51cf0671"
+    }
+  ],
+  "ledger_verified": true
+}

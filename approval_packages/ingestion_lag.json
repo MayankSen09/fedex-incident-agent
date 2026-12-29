@@ -1,0 +1,46 @@
+{
+  "verdict": "real_incident",
+  "severity": "high",
+  "failure_class": "ingestion_stall",
+  "failure_domain": "source_api",
+  "root_cause": "Source/ingestion stall starved downstream. Evidence: ERROR connection pool exhausted (50/50), requests queuing; freshness lag 94 min vs SLO 15 min; transform idle, no errors; waiting on input",
+  "confidence_evidence_support_pct": 100,
+  "confidence_note": "Evidence-support ratio, not a calibrated probability.",
+  "evidence_citations": [
+    "ev-il-3",
+    "ev-il-1",
+    "ev-il-4"
+  ],
+  "causal_chain": [
+    "ERROR connection pool exhausted (50/50), requests queuing",
+    "freshness lag 94 min vs SLO 15 min",
+    "transform idle, no errors; waiting on input"
+  ],
+  "ruled_out": [
+    "Upstream schema change broke transform",
+    "Warehouse itself failing",
+    "Dashboard layer bug",
+    "Recent config change relaxed validation"
+  ],
+  "missing_evidence": [],
+  "remediation_recommendation": {
+    "proposed_fix": "Relieve the stalled source/ingestion bottleneck (e.g. connection-pool limit or stuck consumer), then replay missed batches in original order.",
+    "risks": "Raising limits can overload the source; out-of-order replay can corrupt aggregates.",
+    "impact_blast_radius_downstream": [
+      "dashboard",
+      "ingestion",
+      "transform",
+      "warehouse"
+    ],
+    "validation": "Ingested rows resume, freshness lag returns under SLO, no duplicate batch ids.",
+    "rollback": "Restore previous pool/consumer config; replay is idempotent by batch id, so no data rollback needed.",
+    "executed_by_agent": false
+  },
+  "human_approval_gate": "STOP: advisor only. A human engineer must approve, reject, or send back this package. The agent executes nothing.",
+  "decision_required": [
+    "approve",
+    "reject",
+    "send_back"
+  ],
+  "ledger_verified": true
+}
